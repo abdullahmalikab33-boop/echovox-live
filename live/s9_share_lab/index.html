@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>EchoVox S9 Share Lab</title>
+  <style>
+    :root {
+      --bg: #1a2332;
+      --panel: #243044;
+      --ink: #e8eef7;
+      --accent: #3d8bfd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(160deg, #152033 0%, #1a2332 50%, #0f1724 100%);
+      color: var(--ink);
+    }
+    header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .badge {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.7;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      min-height: calc(100vh - 56px);
+    }
+    .stage {
+      background: var(--panel);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      min-height: 420px;
+    }
+    #preview {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #0b1220;
+      min-height: 420px;
+    }
+    .placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 0.75rem;
+      color: rgba(232,238,247,0.55);
+      pointer-events: none;
+    }
+    .placeholder strong { color: var(--ink); font-size: 1.1rem; }
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+    button.secondary { background: #3a465c; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .log {
+      flex: 1;
+      background: #0b1220;
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.75rem;
+      white-space: pre-wrap;
+      overflow: auto;
+      min-height: 180px;
+    }
+    #marker-hint {
+      font-size: 0.8rem;
+      opacity: 0.75;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Meet-like Share Lab</h1>
+    <span class="badge">EchoVox S9 · Contabo Xvfb</span>
+  </header>
+  <main>
+    <section class="stage" id="stage">
+      <video id="preview" autoplay playsinline muted></video>
+      <div class="placeholder" id="ph">
+        <strong>Shared region preview</strong>
+        <span>Click Share display / Share this tab</span>
+      </div>
+    </section>
+    <aside>
+      <button id="btn-display" type="button">Share entire display</button>
+      <button id="btn-tab" class="secondary" type="button">Share this tab only</button>
+      <button id="btn-stop" class="secondary" type="button" disabled>Stop share</button>
+      <p id="marker-hint">
+        Tray marker <code>ECHOVOX_TRAY_MARKER</code> is drawn by the host X11
+        window outside this page. Entire-display capture should include it;
+        tab-only share should not.
+      </p>
+      <div class="log" id="log"></div>
+    </aside>
+  </main>
+  <script>
+    const logEl = document.getElementById("log");
+    const preview = document.getElementById("preview");
+    const ph = document.getElementById("ph");
+    const btnDisplay = document.getElementById("btn-display");
+    const btnTab = document.getElementById("btn-tab");
+    const btnStop = document.getElementById("btn-stop");
+    let stream = null;
+
+    function log(msg) {
+      const t = new Date().toISOString().slice(11, 19);
+      logEl.textContent += `[${t}] ${msg}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    async function startShare(preferCurrentTab) {
+      stopShare();
+      try {
+        const opts = {
+          video: {
+            displaySurface: preferCurrentTab ? "browser" : "monitor",
+          },
+          audio: false,
+          preferCurrentTab: !!preferCurrentTab,
+          selfBrowserSurface: preferCurrentTab ? "include" : "exclude",
+        };
+        stream = await navigator.mediaDevices.getDisplayMedia(opts);
+        preview.srcObject = stream;
+        ph.style.display = "none";
+        btnStop.disabled = false;
+        const track = stream.getVideoTracks()[0];
+        const settings = track.getSettings ? track.getSettings() : {};
+        log(`share_ok surface=${settings.displaySurface || "unknown"} label=${track.label || ""}`);
+        track.addEventListener("ended", () => {
+          log("track_ended");
+          stopShare();
+        });
+      } catch (err) {
+        log(`share_fail ${err && err.name}: ${err && err.message}`);
+      }
+    }
+
+    function stopShare() {
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      preview.srcObject = null;
+      ph.style.display = "flex";
+      btnStop.disabled = true;
+    }
+
+    btnDisplay.addEventListener("click", () => startShare(false));
+    btnTab.addEventListener("click", () => startShare(true));
+    btnStop.addEventListener("click", () => {
+      stopShare();
+      log("stopped");
+    });
+    log("ready");
+  </script>
+</body>
+</html>

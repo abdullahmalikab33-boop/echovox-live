@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en" data-ui-mode="premium">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EchoVox Live</title>
+  <script>
+    (function () {
+      try {
+        var m = localStorage.getItem("echovox-ui-mode");
+        if (m === "premium" || m === "developer") {
+          document.documentElement.setAttribute("data-ui-mode", m);
+        }
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-copy">
+          <p class="eyebrow">Localhost control</p>
+          <h1>EchoVox <span class="dim">Live</span></h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="mode-switch" role="group" aria-label="UI mode">
+          <button type="button" id="modePremium" data-mode="premium" class="active">Premium</button>
+          <button type="button" id="modeDeveloper" data-mode="developer">Developer</button>
+        </div>
+        <div class="status-pill" id="healthPill">booting</div>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="control">Control</button>
+      <button type="button" class="tab" data-tab="voice">Voice</button>
+      <button type="button" class="tab" data-tab="listen">Listen</button>
+      <button type="button" class="tab" data-tab="keys">Keys</button>
+      <button type="button" class="tab" data-tab="models">Models</button>
+      <button type="button" class="tab" data-tab="clone">Clone</button>
+      <button type="button" class="tab" data-tab="verify">Verify</button>
+      <button type="button" class="tab" data-tab="logs">Logs</button>
+    </nav>
+
+    <main>
+      <section id="panel-control" class="panel active">
+        <div class="panel-head">
+          <h2>Pipeline</h2>
+          <p class="lede">Live = continuous Zoom call. Speed/Quality = lab only. Zoom Mic must be <strong>CABLE Output</strong>.</p>
+        </div>
+        <div class="banner" id="zoomBanner" role="status">
+          <strong>Browser path (easy):</strong> Load the Chrome extension from <code>extension/</code> → Raj ON for WhatsApp Web / Meet / Zoom Web.
+          Sidecar must be this dashboard. <strong>Zoom desktop</strong> is phase 2 (VB-CABLE) — not required for browser calls.
+        </div>
+        <div class="preflight" id="preflightBox">
+          <div class="preflight-head">
+            <h3>Preflight</h3>
+            <button type="button" id="btnPreflight" class="ghost">Recheck</button>
+          </div>
+          <ul id="preflightList" class="preflight-list"></ul>
+        </div>
+        <div class="row actions">
+          <button type="button" id="btnStart" class="primary">Start</button>
+          <button type="button" id="btnStop">Stop</button>
+          <button type="button" id="btnRestart">Restart</button>
+          <button type="button" id="btnReset">Reset</button>
+        </div>
+        <div class="metrics" id="metricsBox">
+          <div><span>Running</span><strong id="mRunning">—</strong></div>
+          <div><span>Mode</span><strong id="mMode">—</strong></div>
+          <div><span>PID</span><strong id="mPid">—</strong></div>
+          <div><span>Session</span><strong id="mSession">—</strong></div>
+          <div><span>TTFA</span><strong id="mTtfa">—</strong></div>
+          <div><span>P50</span><strong id="mP50">—</strong></div>
+          <div><span>Queue</span><strong id="mQueue">—</strong></div>
+          <div><span>Drops</span><strong id="mDrops">—</strong></div>
+        </div>
+        <pre class="mono" id="ttfaBox">ttfa: waiting</pre>
+      </section>
+
+      <section id="panel-voice" class="panel">
+        <div class="panel-head">
+          <h2>Voice out</h2>
+          <p class="lede">Your mic → selected clone → VB-CABLE → Zoom. Enroll on Clone tab first.</p>
+        </div>
+        <div class="surface stack">
+          <label>Mic in (laptop or USB)
+            <select id="selMic"></select>
+          </label>
+          <label>Output mode
+            <select id="selOutMode">
+              <option value="cable">Zoom via VB-CABLE</option>
+              <option value="direct">Direct to speakers (local test)</option>
+            </select>
+          </label>
+          <label>CABLE Input (Zoom path)
+            <select id="selCable"></select>
+          </label>
+          <label>Speakers / headphones (laptop or USB)
+            <select id="selVoiceSpeakers"></select>
+          </label>
+          <p class="hint" id="voiceCloneHint">Clone: checking…</p>
+          <div class="row actions">
+            <button type="button" id="btnSaveVoice" class="primary">Save devices</button>
+            <button type="button" id="btnProbeAudio">Probe mic + speaker</button>
+            <button type="button" id="btnGoClone">Open Clone</button>
+          </div>
+          <pre class="mono" id="probeBox">probe: idle</pre>
+        </div>
+      </section>
+
+      <section id="panel-listen" class="panel">
+        <div class="panel-head">
+          <h2>Listen in</h2>
+          <p class="lede">Hear the other person in your language on headphones only — never routed into Zoom.</p>
+        </div>
+        <div class="badge-safe" aria-hidden="false">Never to Zoom / CABLE</div>
+        <div class="surface stack">
+          <label class="check">
+            <input type="checkbox" id="chkListen" checked /> Enable Hear them
+          </label>
+          <label>Listen language
+            <select id="selListenLang"></select>
+          </label>
+          <label>Loopback source
+            <select id="selLoopback"></select>
+          </label>
+          <label>Speakers / headphones (laptop or USB)
+            <select id="selHeadphones"></select>
+          </label>
+          <p class="hint">Captions</p>
+          <pre class="mono" id="listenCaptions">—</pre>
+          <div class="row actions">
+            <button type="button" id="btnSaveListen" class="primary">Save listen</button>
+          </div>
+          <details class="help">
+            <summary>Windows smoke checklist</summary>
+            <ol>
+              <li>Install VB-Audio Virtual Cable</li>
+              <li>Windows default playback = headphones (not CABLE)</li>
+              <li>Zoom Mic = CABLE Output; Zoom Speaker = headphones</li>
+              <li>Enroll clone ≥8s; Preflight all green; Mode = Live; Start</li>
+              <li>Speak — remote hears clone; Listen shows captions + TTS</li>
+            </ol>
+          </details>
+        </div>
+      </section>
+
+      <section id="panel-keys" class="panel">
+        <div class="panel-head">
+          <h2>API keys</h2>
+          <p class="lede">Saved encrypted under <code>.secrets/</code> and mirrored to <code>.env</code> (mode 600). Responses show last4 only.</p>
+        </div>
+        <div class="surface">
+          <form id="keysForm" class="stack">
+            <label>OpenRouter <input name="OPENROUTER_API_KEY" type="password" autocomplete="off" placeholder="sk-or-…" /></label>
+            <label>Deepgram <input name="DEEPGRAM_API_KEY" type="password" autocomplete="off" /></label>
+            <label>Cartesia <input name="CARTESIA_API_KEY" type="password" autocomplete="off" /></label>
+            <label>ElevenLabs <input name="ELEVENLABS_API_KEY" type="password" autocomplete="off" /></label>
+            <div class="row">
+              <button type="submit" class="primary">Save keys</button>
+              <button type="button" id="btnTestOr">Test OpenRouter</button>
+              <button type="button" id="btnTestDg">Test Deepgram</button>
+            </div>
+          </form>
+        </div>
+        <pre class="mono" id="keysStatus" style="margin-top:1rem"></pre>
+      </section>
+
+      <section id="panel-models" class="panel">
+        <div class="panel-head">
+          <h2>Models</h2>
+          <p class="lede">Pick pipeline mode and providers. Changes apply on next start.</p>
+        </div>
+        <div class="surface">
+          <form id="modelsForm" class="stack">
+            <label>Mode
+              <select name="mode" id="selMode"></select>
+            </label>
+            <label>STT
+              <select name="stt" id="selStt"></select>
+            </label>
+            <label>LLM
+              <select name="llm" id="selLlm"></select>
+            </label>
+            <label>TTS
+              <select name="tts" id="selTts"></select>
+            </label>
+            <label>Clone
+              <select name="clone" id="selClone"></select>
+            </label>
+            <button type="submit" class="primary">Save models</button>
+          </form>
+        </div>
+        <p class="hint" id="modelsHint"></p>
+      </section>
+
+      <section id="panel-clone" class="panel">
+        <div class="panel-head">
+          <h2>Voice clone</h2>
+          <p class="lede">Upload or record ≥8s of clean speech. On pass, voice activates as <code>samples/real/enroll_long.wav</code> for the pipeline.</p>
+        </div>
+        <div class="surface stack">
+          <div
+            class="dropzone"
+            id="cloneDrop"
+            tabindex="0"
+            role="button"
+            aria-label="Drop voice file or choose file"
+          >
+            <p class="drop-title">Drop WAV / MP3 / WebM here</p>
+            <p class="hint">or click to choose a file</p>
+            <input type="file" id="cloneFile" accept=".wav,.mp3,.webm,.m4a,.ogg,audio/*" hidden />
+          </div>
+          <div class="row actions">
+            <button type="button" id="btnCloneMic" class="primary">Record mic</button>
+            <button type="button" id="btnCloneStop" disabled>Stop</button>
+            <button type="button" id="btnCloneClear">Deactivate</button>
+          </div>
+          <div class="rec-meter" aria-live="polite">
+            <div class="rec-bar" id="cloneRecBar"></div>
+          </div>
+          <p class="hint" id="cloneRecHint">Need at least 8 seconds.</p>
+          <label>Reference transcript (optional)
+            <textarea id="cloneTranscript" rows="2" placeholder="What you said in the sample…"></textarea>
+          </label>
+          <pre class="mono" id="cloneStatus">clone: idle</pre>
+          <label>Preview text
+            <input id="clonePreviewText" type="text" value="The quick brown fox jumps over the lazy dog during the interview." />
+          </label>
+          <div class="row actions">
+            <button type="button" id="btnClonePreview" class="primary">Speak with my voice</button>
+          </div>
+          <audio id="cloneAudio" controls class="clone-audio"></audio>
+          <pre class="mono" id="clonePreviewMeta"></pre>
+        </div>
+      </section>
+
+      <section id="panel-verify" class="panel">
+        <div class="panel-head">
+          <h2>Verify &amp; proof</h2>
+          <p class="lede">Run latch checks and rebuild the proof artifact.</p>
+        </div>
+        <div class="row actions">
+          <button type="button" data-verify="dual-latch">Dual-latch</button>
+          <button type="button" data-verify="stress">Stress 20</button>
+          <button type="button" data-verify="retest">Retest</button>
+          <button type="button" data-verify="proof" class="primary">Rebuild PROOF</button>
+        </div>
+        <article class="proof" id="proofBody"><p>Load proof…</p></article>
+      </section>
+
+      <section id="panel-logs" class="panel">
+        <div class="panel-head">
+          <h2>Logs</h2>
+          <p class="lede">Latest runtime output from the local control plane.</p>
+        </div>
+        <div class="row actions">
+          <button type="button" id="btnRefreshLogs" class="primary">Refresh</button>
+        </div>
+        <pre class="mono log" id="logBox"></pre>
+      </section>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

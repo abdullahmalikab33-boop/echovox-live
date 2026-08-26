@@ -1,0 +1,11 @@
+fastapi>=0.115
+uvicorn>=0.30
+cryptography>=42
+pydantic>=2.7
+websockets>=12
+websockets>=12
+python-multipart>=0.0.9
+sounddevice>=0.4.6
+numpy>=1.26
+# Windows Listen loopback (optional):
+# PyAudioWPatch>=0.2.12.6

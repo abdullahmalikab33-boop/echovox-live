@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="utf-8" />
+
+  <title>EchoVox</title>
+
+  <style>
+
+    :root {
+
+      --bg: #0c1014;
+
+      --panel: #141a21;
+
+      --ink: #e8eef4;
+
+      --muted: #8a9aab;
+
+      --line: #243040;
+
+      --go: #3dd68c;
+
+      --stop: #2a3544;
+
+      --warn: #d4a24c;
+
+      --accent: #5eb0ff;
+
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+
+      margin: 0;
+
+      padding: 14px 14px 16px;
+
+      width: 320px;
+
+      background:
+
+        radial-gradient(120% 80% at 0% 0%, #1a2838 0%, transparent 55%),
+
+        radial-gradient(90% 60% at 100% 100%, #122018 0%, transparent 50%),
+
+        var(--bg);
+
+      color: var(--ink);
+
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+
+    }
+
+    .brand {
+
+      font-size: 17px;
+
+      font-weight: 700;
+
+      letter-spacing: -0.02em;
+
+      margin: 0 0 2px;
+
+    }
+
+    .tag {
+
+      font-size: 11px;
+
+      color: var(--muted);
+
+      margin: 0 0 12px;
+
+      line-height: 1.35;
+
+    }
+
+    label {
+
+      display: block;
+
+      font-size: 10px;
+
+      text-transform: uppercase;
+
+      letter-spacing: 0.06em;
+
+      color: var(--muted);
+
+      margin: 10px 0 4px;
+
+    }
+
+    input[type="password"],
+
+    input[type="text"] {
+
+      width: 100%;
+
+      background: var(--panel);
+
+      border: 1px solid var(--line);
+
+      color: var(--ink);
+
+      border-radius: 6px;
+
+      padding: 8px 10px;
+
+      font-size: 12px;
+
+    }
+
+    input[type="file"] {
+
+      width: 100%;
+
+      font-size: 11px;
+
+      color: var(--muted);
+
+    }
+
+    .row {
+
+      display: flex;
+
+      gap: 8px;
+
+      margin-top: 12px;
+
+    }
+
+    button {
+
+      flex: 1;
+
+      border: 0;
+
+      border-radius: 6px;
+
+      padding: 9px 10px;
+
+      font-weight: 650;
+
+      cursor: pointer;
+
+      font-size: 12px;
+
+    }
+
+    .go { background: var(--go); color: #04140c; }
+
+    .stop { background: var(--stop); color: var(--ink); }
+
+    .ghost {
+
+      background: transparent;
+
+      border: 1px solid var(--line);
+
+      color: var(--ink);
+
+      margin-top: 8px;
+
+      width: 100%;
+
+    }
+
+    #status {
+
+      margin-top: 12px;
+
+      padding: 8px 10px;
+
+      background: var(--panel);
+
+      border: 1px solid var(--line);
+
+      border-radius: 6px;
+
+      font-size: 11px;
+
+      color: var(--muted);
+
+      white-space: pre-wrap;
+
+      min-height: 52px;
+
+    }
+
+    .note {
+
+      margin-top: 10px;
+
+      font-size: 10px;
+
+      color: var(--warn);
+
+      line-height: 1.4;
+
+    }
+
+    .ok { color: var(--go); }
+
+  </style>
+
+</head>
+
+<body>
+
+  <p class="brand">EchoVox</p>
+
+  <p class="tag">100% browser. Paste <strong>your</strong> OpenRouter key — none is bundled. Active tab → clone voice.</p>
+
+
+
+  <label for="key">OpenRouter API key</label>
+
+  <input id="key" type="password" placeholder="sk-or-…" autocomplete="off" />
+
+  <button type="button" class="ghost" id="btnSaveKey">Save key</button>
+
+
+
+  <label for="enroll">Clone voice WAV (≥8s speech)</label>
+
+  <input id="enroll" type="file" accept="audio/*,.wav" />
+
+
+
+  <div class="row">
+
+    <button type="button" class="go" id="btnTabOn">Tab Voice ON</button>
+
+    <button type="button" class="stop" id="btnTabOff">OFF</button>
+
+  </div>
+
+  <div class="row">
+
+    <button type="button" class="go" id="btnMicOn">Call Mic ON</button>
+
+    <button type="button" class="stop" id="btnMicOff">OFF</button>
+
+  </div>
+
+  <button type="button" class="ghost" id="btnBoth">Raj ON (tab + follow)</button>
+
+
+
+  <p id="status">…</p>
+
+  <p class="note">
+
+    Tab Voice rewrites what <em>you</em> hear from the active tab (YouTube talk, etc.) into the selected clone.
+
+    Latency = STT+TTS (not lip-sync). Music/noise will not clone cleanly.
+
+    After switching tabs, if capture drops: click Tab Voice ON again (Chrome gesture rule).
+
+  </p>
+
+  <script type="module" src="popup.js"></script>
+
+</body>
+
+</html>
+
